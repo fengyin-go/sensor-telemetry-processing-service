@@ -70,8 +70,19 @@ func (s *Schema) Clone() *Schema {
 		return nil
 	}
 	out := *s
-	out.Fields = s.Fields
+	out.Fields = cloneFields(s.Fields)
 	return &out
+}
+
+// cloneFields returns a fresh, writable copy of schema fields. Unlike
+// CloneLabels it always allocates a non-nil map, so an empty schema's
+// field table is safe to write the first field into.
+func cloneFields(in map[string]string) map[string]string {
+	out := make(map[string]string, len(in))
+	for k, v := range in {
+		out[k] = v
+	}
+	return out
 }
 
 func CloneLabels(in map[string]string) map[string]string {

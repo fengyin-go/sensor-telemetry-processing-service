@@ -143,7 +143,7 @@ func (m *Memory) Delivery(batchID string) (model.DeliveryState, bool) {
 func (m *Memory) PublishSchema(schema *model.Schema) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.schemas[schema.ID] = schema
+	m.schemas[schema.ID] = schema.Clone()
 }
 
 func (m *Memory) Schema(id string) (*model.Schema, error) {

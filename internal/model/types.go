@@ -14,7 +14,14 @@ type Frame struct {
 	At       time.Time
 }
 
-func (f Frame) Clone() Frame { return f }
+func (f Frame) Clone() Frame {
+	out := f
+	if f.Payload != nil {
+		out.Payload = append([]byte(nil), f.Payload...)
+	}
+	out.Labels = CloneLabels(f.Labels)
+	return out
+}
 
 type Batch struct {
 	ID       string

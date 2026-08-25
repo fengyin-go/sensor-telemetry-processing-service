@@ -51,7 +51,12 @@ func (m *Memory) ReplaceFrames(stream string, frames []model.Frame) {
 func (m *Memory) SnapshotFrames(stream string) []model.Frame {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
-	return m.frames[stream]
+	frames := m.frames[stream]
+	out := make([]model.Frame, len(frames))
+	for i := range frames {
+		out[i] = frames[i].Clone()
+	}
+	return out
 }
 
 func (m *Memory) SetRoutes(sensor string, routes []model.Route) {

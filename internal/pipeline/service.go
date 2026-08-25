@@ -3,7 +3,6 @@ package pipeline
 import (
 	"context"
 	"sync"
-	"time"
 
 	"telemetry/internal/codec"
 	"telemetry/internal/delivery"
@@ -28,6 +27,10 @@ func New(st *store.Memory, sink delivery.Sink) *Service {
 
 func cloneBatch(batch model.Batch) model.Batch { return batch.Clone() }
 
-func deliveryKey(batch model.Batch, attempt uint64) string {
-	return batch.ID + ":" + time.Unix(int64(attempt), 0).UTC().Format("150405")
+// deliveryKey derives the idempotency key for a single delivery of a batch.
+// The key MUST be stable across every attempt of the same delivery so the
+// downstream sink can dedupe retries as one write; it therefore depends only
+// on the batch identity, never on the attempt number.
+func deliveryKey(batch model.Batch) string {
+	return batch.ID + ":" + batch.StreamID
 }

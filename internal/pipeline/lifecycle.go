@@ -10,9 +10,11 @@ import (
 )
 
 func (s *Service) DeliverWithRetry(ctx context.Context, batch model.Batch, attempts int) error {
+	// One idempotency key for the entire delivery — shared by every attempt so
+	// the downstream sink coalesces retries into a single write.
+	key := deliveryKey(batch)
 	var last error
 	for i := 0; i < attempts; i++ {
-		key := deliveryKey(batch, uint64(i+1))
 		if err := ctx.Err(); err != nil {
 			return err
 		}

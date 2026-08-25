@@ -34,7 +34,7 @@ func (s *MemorySink) Send(ctx context.Context, batch model.Batch, key string) er
 		s.Failures = s.Failures[1:]
 		return err
 	}
-	s.Batches = append(s.Batches, batch)
+	s.Batches = append(s.Batches, batch.Clone())
 	s.Keys = append(s.Keys, key)
 	return nil
 }

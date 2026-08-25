@@ -27,7 +27,14 @@ type Batch struct {
 	Version  uint64
 }
 
-func (b Batch) Clone() Batch { return b }
+func (b Batch) Clone() Batch {
+	out := b
+	out.Frames = make([]Frame, len(b.Frames))
+	for i := range b.Frames {
+		out.Frames[i] = b.Frames[i].Clone()
+	}
+	return out
+}
 
 type Route struct {
 	SensorID string

@@ -47,8 +47,11 @@ func recoverRequests(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
 			if recover() != nil {
+				// A panic may have occurred after the handler already produced
+				// side effects (e.g. an appended frame). Replaying the request
+				// would duplicate those side effects, so we only surface the
+				// failure and never re-enter the handler.
 				http.Error(w, "processing failure", http.StatusInternalServerError)
-				next.ServeHTTP(w, r)
 			}
 		}()
 		next.ServeHTTP(w, r)

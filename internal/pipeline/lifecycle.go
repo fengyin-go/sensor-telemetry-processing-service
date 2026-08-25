@@ -69,7 +69,6 @@ func (s *Service) StopAll(ctx context.Context) error {
 	s.mu.Unlock()
 	for _, cancel := range cancels {
 		cancel()
-		break
 	}
 	select {
 	case <-ctx.Done():

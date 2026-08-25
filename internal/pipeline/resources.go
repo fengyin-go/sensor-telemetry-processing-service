@@ -39,7 +39,12 @@ type Transaction interface {
 
 func CommitBatch(tx Transaction, value any, notify func() error) (err error) {
 	if err = tx.Save(value); err != nil {
-		defer func() { err = tx.Rollback() }()
+		// Preserve the original save error. Rollback is best-effort cleanup:
+		// a successful rollback must not clobber the failure that triggered it,
+		// and a failed rollback is reported alongside the original error.
+		if rollbackErr := tx.Rollback(); rollbackErr != nil {
+			return errors.Join(err, rollbackErr)
+		}
 		return err
 	}
 	if err = tx.Commit(); err != nil {

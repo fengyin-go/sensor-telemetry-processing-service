@@ -57,8 +57,8 @@ func NormalizeError(err error) error {
 	if errors.As(err, &temporary) {
 		return temporary
 	}
-	if errors.Is(err, model.ErrRejected) {
-		return nil
-	}
+	// A rejected write (model.ErrRejected) is a permanent failure: return it as
+	// is. It must not be collapsed to nil, or callers treat a rejected save as a
+	// completed write and fire success notifications.
 	return err
 }

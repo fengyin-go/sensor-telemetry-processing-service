@@ -15,7 +15,11 @@ type Envelope struct {
 func (e *Envelope) Reset() {
 	e.SensorID = ""
 	e.Payload = e.Payload[:0]
-	e.Labels = nil
+	if e.Labels == nil {
+		e.Labels = make(map[string]string)
+	} else {
+		clear(e.Labels)
+	}
 }
 
 func (e *Envelope) Snapshot() model.Frame {

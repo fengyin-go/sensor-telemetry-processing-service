@@ -39,8 +39,11 @@ type Transaction interface {
 
 func CommitBatch(tx Transaction, value any, notify func() error) (err error) {
 	if err = tx.Save(value); err != nil {
+		// Preserve the original save error (which may be a temporary store
+		// failure the scheduler must be able to retry) alongside any rollback
+		// failure so neither piece of the transaction's outcome is lost.
 		if rollbackErr := tx.Rollback(); rollbackErr != nil {
-			return rollbackErr
+			return errors.Join(err, rollbackErr)
 		}
 		return err
 	}

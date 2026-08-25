@@ -55,7 +55,12 @@ func NormalizeError(err error) error {
 	}
 	var temporary *model.TemporaryError
 	if errors.As(err, &temporary) {
-		return temporary
+		// Return the whole error so the temporary type (which the scheduler
+		// retries on via model.IsTemporary, reached through errors.As across a
+		// joined error's multi-unwrap) and any sibling error such as a failed
+		// rollback are both preserved. Returning only `temporary` here would
+		// drop the rollback text and lose half of the transaction's outcome.
+		return err
 	}
 	if errors.Is(err, model.ErrRejected) {
 		return model.ErrRejected

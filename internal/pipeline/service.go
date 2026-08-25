@@ -20,7 +20,6 @@ type Service struct {
 
 	mu     sync.Mutex
 	active map[string]context.CancelFunc
-	shared context.Context
 }
 
 func New(st *store.Memory, sink delivery.Sink) *Service {

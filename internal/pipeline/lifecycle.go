@@ -39,13 +39,7 @@ func (s *Service) DeliverWithRetry(ctx context.Context, batch model.Batch, attem
 }
 
 func (s *Service) BeginSession(parent context.Context, id string) context.Context {
-	s.mu.Lock()
-	if s.shared == nil {
-		s.shared = parent
-	}
-	shared := s.shared
-	s.mu.Unlock()
-	ctx, cancel := context.WithCancel(shared)
+	ctx, cancel := context.WithCancel(parent)
 	s.mu.Lock()
 	if old := s.active[id]; old != nil {
 		old()

@@ -75,6 +75,7 @@ func FanOut(ctx context.Context, jobs []Job, workers int, handle func(context.Co
 		}()
 	}
 	go func() {
+		defer close(input)
 		for _, job := range jobs {
 			select {
 			case <-ctx.Done():

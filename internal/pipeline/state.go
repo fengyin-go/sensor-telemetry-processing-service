@@ -29,11 +29,7 @@ func (s *Service) BuildAndPublishSchema(decoder *codec.Decoder, id, spec string)
 
 func (s *Service) ProcessEnvelope(sensor string, payload []byte, labels map[string]string, consume func(model.Frame) error) (err error) {
 	envelope := s.Pool.Get()
-	defer func() {
-		if recover() != nil {
-			err = nil
-		}
-	}()
+	defer s.Pool.Put(envelope)
 	envelope.SensorID = sensor
 	envelope.Payload = append(envelope.Payload[:0], payload...)
 	for k, v := range labels {
@@ -41,7 +37,6 @@ func (s *Service) ProcessEnvelope(sensor string, payload []byte, labels map[stri
 	}
 	frame := envelope.Snapshot()
 	err = consume(frame)
-	s.Pool.Put(envelope)
 	return err
 }
 
